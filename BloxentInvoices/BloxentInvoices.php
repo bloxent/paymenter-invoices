@@ -19,7 +19,7 @@ use Throwable;
 #[ExtensionMeta(
     name: 'Invoices',
     description: 'Four designs for invoices, readable in Arabic too, several bills paid as one, notes, and lists for the bookkeeping.',
-    version: '1.0.0',
+    version: '1.0.1',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-invoices',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjQgMTRIMTA0VjExMkw5MSAxMDJMNzcuNSAxMTJMNjQgMTAyTDUwLjUwMCAxMTJMMzcgMTAyTDI0IDExMloiIGZpbGw9IiM4RTg3RTAiIHN0cm9rZT0iIzhFODdFMCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iMzgiIHk9IjMwIiB3aWR0aD0iMzQiIGhlaWdodD0iOCIgcng9IjQiIGZpbGw9IiNFQUU2RkMiLz48cmVjdCB4PSIzOCIgeT0iNDgiIHdpZHRoPSI1MiIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iI0VBRTZGQyIvPjxyZWN0IHg9IjM4IiB5PSI3MCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjE1IiByeD0iNy41IiBmaWxsPSIjRjJBQjYyIi8+PC9zdmc+',
