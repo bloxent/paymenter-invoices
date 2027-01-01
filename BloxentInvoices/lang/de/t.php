@@ -28,4 +28,5 @@ return [
     'adjusted' => 'Angepasst',
     'total' => 'Gesamt',
     'left' => 'Noch offen',
+    'payments' => 'Zahlungen',
 ];

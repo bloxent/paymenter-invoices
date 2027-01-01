@@ -28,4 +28,5 @@ return [
     'adjusted' => 'Ajustement',
     'total' => 'Total',
     'left' => 'Reste à payer',
+    'payments' => 'Paiements',
 ];

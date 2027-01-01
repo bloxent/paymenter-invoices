@@ -5,7 +5,9 @@ namespace Paymenter\Extensions\Others\BloxentInvoices;
 use App\Models\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use Paymenter\Extensions\Others\BloxentInvoices\Models\Design;
 use Paymenter\Extensions\Others\BloxentInvoices\Models\Note;
+use Throwable;
 
 /** An invoice on paper. */
 class Paper
@@ -17,6 +19,9 @@ class Paper
 
     public static function of(Invoice $invoice, ?string $layout = null)
     {
+        if (preg_match('/^own-(\d+)$/', (string) ($layout ?? self::$is['layout'] ?? ''), $m) && $design = Design::find((int) $m[1])) {
+            return self::own($invoice, $design->only(['parts', 'look']));
+        }
         $layout = isset(self::LAYOUTS[$layout ??= (string) (self::$is['layout'] ?? 'plain')]) ? $layout : 'plain';
         $invoice->loadMissing(['items.reference', 'items.invoice.currency', 'adjustmentNotes', 'transactions.gateway', 'currency', 'user']);
         $font = self::font();
@@ -37,7 +42,46 @@ class Paper
             app()->setLocale($before);
         }
 
-        return Pdf::loadHTML($html, 'UTF-8')->setPaper($layout === 'slip' ? [0, 0, 300, 841.89] : 'a4')->setOption('enable_font_subsetting', true)->setOption('defaultFont', 'DejaVu Sans')->setOption('isRemoteEnabled', false)->setOption('isPhpEnabled', false)->setOption('chroot', array_values(array_filter([base_path(), realpath(storage_path('app')) ?: null, realpath(public_path()) ?: null])));
+        return self::pdf($html, $layout === 'slip' ? [0, 0, 300, 841.89] : 'a4');
+    }
+
+    private static function pdf(string $html, array|string $sheet)
+    {
+        return Pdf::loadHTML($html, 'UTF-8')->setPaper($sheet)->setOption('enable_font_subsetting', true)->setOption('defaultFont', 'DejaVu Sans')->setOption('isRemoteEnabled', false)->setOption('isPhpEnabled', false)->setOption('chroot', array_values(array_filter([base_path(), realpath(storage_path('app')) ?: null, realpath(public_path()) ?: null])));
+    }
+
+    /** Ours and those made here. @return array<string, string> */
+    public static function layouts(): array
+    {
+        try {
+            return self::LAYOUTS + Design::orderBy('id')->pluck('name', 'id')->mapWithKeys(fn (string $name, int $id): array => ["own-$id" => "Your own: $name"])->all();
+        } catch (Throwable) {
+            return self::LAYOUTS; // Before its table is there.
+        }
+    }
+
+    /** @param array{parts: list<array>, look: array} $design */
+    public static function own(Invoice $invoice, array $design)
+    {
+        $invoice->loadMissing(['items.reference', 'items.invoice.currency', 'adjustmentNotes', 'transactions.gateway', 'currency', 'user']);
+        $before = app()->getLocale();
+        $before === 'zh' && ! self::font() && app()->setLocale('en');
+        try {
+            $facts = self::facts($invoice, $design['look']);
+            $html = view('bxinvoices::own', ['f' => $facts, 'rows' => Own::rows($design['parts'], (string) $invoice->status), 'font' => self::font(), 'foot' => trim((string) (self::$is['foot'] ?? ''))])->render();
+        } finally {
+            app()->setLocale($before);
+        }
+
+        return self::pdf($html, $design['look']['sheet']);
+    }
+
+    /** On the page of the editor the browser itself joins and orders the letters. */
+    public static function facts(Invoice $invoice, array $look, bool $live = false): array
+    {
+        $rtl = ! $live && in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+
+        return Own::facts($invoice, $look, $rtl, fn (?string $text, int $width = 90): string => $live ? nl2br(e(trim((string) $text)), false) : Script::html($text, $width, $rtl), array_map(fn ($one): string => trim((string) $one), self::$is), self::logo(), $invoice->id ? Note::where('invoice_id', $invoice->id)->value('public') : null);
     }
 
     private static function font(): ?string

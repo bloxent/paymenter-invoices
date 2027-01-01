@@ -18,8 +18,8 @@ use Throwable;
 
 #[ExtensionMeta(
     name: 'Invoices',
-    description: 'Four designs for invoices, readable in Arabic too, several bills paid as one, notes, and lists for the bookkeeping.',
-    version: '1.0.1',
+    description: 'Design your invoices on the sheet itself, or take one of four. Readable in Arabic too, several bills paid as one, notes, and lists for the bookkeeping.',
+    version: '1.1.0',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-invoices',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjQgMTRIMTA0VjExMkw5MSAxMDJMNzcuNSAxMTJMNjQgMTAyTDUwLjUwMCAxMTJMMzcgMTAyTDI0IDExMloiIGZpbGw9IiM4RTg3RTAiIHN0cm9rZT0iIzhFODdFMCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iMzgiIHk9IjMwIiB3aWR0aD0iMzQiIGhlaWdodD0iOCIgcng9IjQiIGZpbGw9IiNFQUU2RkMiLz48cmVjdCB4PSIzOCIgeT0iNDgiIHdpZHRoPSI1MiIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iI0VBRTZGQyIvPjxyZWN0IHg9IjM4IiB5PSI3MCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjE1IiByeD0iNy41IiBmaWxsPSIjRjJBQjYyIi8+PC9zdmc+',
@@ -31,7 +31,7 @@ class BloxentInvoices extends Extension
     public function getConfig($values = []): array
     {
         return [
-            ['name' => 'layout', 'type' => 'select', 'label' => 'Design of the PDF', 'options' => Paper::LAYOUTS + ['paymenter' => 'The one of Paymenter'], 'default' => 'plain', 'required' => true],
+            ['name' => 'layout', 'type' => 'select', 'label' => 'Design of the PDF', 'options' => Paper::layouts() + ['paymenter' => 'The one of Paymenter'], 'default' => 'plain', 'required' => true, 'description' => 'Put your own together under Invoices, Design of the bill.'],
             ['name' => 'accent', 'type' => 'color', 'label' => 'Colour', 'default' => '#1d4ed8', 'required' => false],
             ['name' => 'before', 'type' => 'textarea', 'label' => 'Words above the list', 'required' => false, 'placeholder' => 'Thank you for playing on our servers.'],
             ['name' => 'open', 'type' => 'textarea', 'label' => 'Words under a bill that is open', 'required' => false, 'placeholder' => 'Please pay within 14 days.'],
@@ -75,7 +75,7 @@ class BloxentInvoices extends Extension
             return $foot();
         });
         Event::listen('footer', fn (): ?array => request()->attributes->has('bxinvoices.foot') ? null : $foot());
-        Event::listen('permissions', fn (): array => ['admin.bxinvoices.use' => 'Join invoices, write notes on them, and download lists']);
+        Event::listen('permissions', fn (): array => ['admin.bxinvoices.use' => 'Join invoices, write notes on them, and download lists', 'admin.bxinvoices.design' => 'Change how invoices look']);
     }
 
     public function installed(): void

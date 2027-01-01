@@ -64,7 +64,7 @@ class BillResource extends Resource
             ])
             ->filters([SelectFilter::make('status')->options(['pending' => 'Pending', 'paid' => 'Paid', 'cancelled' => 'Cancelled'])->multiple()])
             ->recordActions([
-                Action::make('pdf')->label('PDF')->icon('ri-download-line')->color('gray')->schema([\Filament\Forms\Components\Select::make('layout')->label('Design')->options(Paper::LAYOUTS)->default(fn () => isset(Paper::LAYOUTS[Paper::$is['layout'] ?? '']) ? Paper::$is['layout'] : 'plain')->required()])->modalHeading('Look at it in a design')->modalSubmitActionLabel('Download')
+                Action::make('pdf')->label('PDF')->icon('ri-download-line')->color('gray')->schema([\Filament\Forms\Components\Select::make('layout')->label('Design')->options(fn (): array => Paper::layouts())->default(fn () => isset(Paper::layouts()[Paper::$is['layout'] ?? '']) ? Paper::$is['layout'] : 'plain')->required()])->modalHeading('Look at it in a design')->modalSubmitActionLabel('Download')
                     ->action(fn (Invoice $record, array $data) => response()->streamDownload(fn () => print (Paper::of($record, $data['layout'])->output()), $record->pdfDownloadFilename())),
                 Action::make('note')->label('Note')->icon('ri-sticky-note-line')->fillForm(fn (Invoice $record): array => Note::where('invoice_id', $record->id)->first()?->only(['public', 'private']) ?? [])->schema([
                     Textarea::make('public')->label('For the customer')->rows(3)->maxLength(2000)->helperText('Stands on the page of the bill and on its PDF.'),

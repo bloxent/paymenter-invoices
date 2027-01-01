@@ -28,4 +28,5 @@ return [
     'adjusted' => '调整',
     'total' => '总计',
     'left' => '待付',
+    'payments' => '付款记录',
 ];
